@@ -19,5 +19,9 @@ export function preprocess(image,variant='gray'){
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const fx=cl(x/step-.5,0,gw-1),fy=cl(y/step-.5,0,gh-1),ix=Math.floor(fx),iy=Math.floor(fy),a=fx-ix,b=fy-iy,jx=Math.min(gw-1,ix+1),jy=Math.min(gh-1,iy+1),base=(bg[iy*gw+ix]*(1-a)+bg[iy*gw+jx]*a)*(1-b)+(bg[jy*gw+ix]*(1-a)+bg[jy*gw+jx]*a)*b,i=y*w+x;let v=cl(g[i]*245/base,0,255);v=variant==='binary'?(v<180?0:255):cl((v-18)*1.12,0,255);out[4*i]=out[4*i+1]=out[4*i+2]=v;out[4*i+3]=255;}
  return {w,h,data:out};
 }
-export function candidateScore(o){const t=o?.text?.trim()||'',n=[...t].length;if(!n)return -100;const bad=(t.match(/[�\u0000-\u0008]/g)||[]).length;return (Number(o.confidence)||0)-100*bad/n+Math.min(10,Math.log2(n+1));}
+// Vietnamese alphabet check is a warning/heuristic, not a spelling corrector.
+const viLetters=new Set([...('abcdefghijklmnopqrstuvwxyzàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ')]);
+export function vietnameseAnomalies(text){const letters=[...String(text||'').normalize('NFC').toLowerCase()].filter(c=>/\p{L}/u.test(c));const count=letters.filter(c=>!viLetters.has(c)).length;return {count,ratio:count/Math.max(1,letters.length)};}
+export function shouldStopSmart(o,layout,passIndex){if(!o||o.confidence<90||o.text.trim().length<30)return false;if(layout==='document'&&passIndex<1)return false;return o.lang==='eng'||vietnameseAnomalies(o.text).count===0;}
+export function candidateScore(o){const t=o?.text?.trim()||'',n=[...t].length;if(!n)return -100;const bad=(t.match(/[�\u0000-\u0008]/g)||[]).length;const strange=o.lang==='eng'?0:vietnameseAnomalies(t).ratio;return (Number(o.confidence)||0)-100*bad/n-Math.min(25,180*strange)+Math.min(10,Math.log2(n+1));}
 export function chooseCandidate(candidates){const nonempty=candidates.filter(o=>o?.text?.trim());if(!nonempty.length)return null;const max=Math.max(...nonempty.map(o=>o.text.trim().length));return [...nonempty].sort((a,b)=>(candidateScore(b)-25*(1-b.text.trim().length/max))-(candidateScore(a)-25*(1-a.text.trim().length/max)))[0];}
