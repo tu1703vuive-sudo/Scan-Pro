@@ -8,3 +8,22 @@ export async function zip(entries){if(entries.length>65535)throw Error('Quá nhi
 export async function unzip(blob){if(blob.size>500*1024*1024)throw Error('Bản sao lưu vượt 500 MB; chia nhỏ dữ liệu trước khi nhập.');const b=new Uint8Array(await blob.arrayBuffer()),d=new DataView(b.buffer),out=new Map();let o=0;while(o+30<=b.length&&d.getUint32(o,true)===0x04034b50){const flags=d.getUint16(o+6,true),method=d.getUint16(o+8,true),crc=d.getUint32(o+14,true),size=d.getUint32(o+18,true),raw=d.getUint32(o+22,true),nl=d.getUint16(o+26,true),xl=d.getUint16(o+28,true),start=o+30+nl+xl,end=start+size;if(method!==0||(flags&9)||size!==raw||end>b.length)throw Error('Chỉ hỗ trợ ZIP sao lưu do Scan Pro tạo.');const name=dec.decode(b.subarray(o+30,o+30+nl)),data=b.subarray(start,end);if(out.has(name)||crc32(data)!==crc)throw Error('Bản sao lưu lỗi CRC hoặc trùng tệp.');out.set(name,data);o=end}if(o+4>b.length||d.getUint32(o,true)!==0x02014b50||!out.has('manifest.json'))throw Error('ZIP không hợp lệ');return out}
 export const safeName=s=>String(s).replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim().slice(0,100)||'Scan';
 export function download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+
+// Page numbers are one-based, in the current document order.
+export function selectExportPages(pages,options={}){
+  const n=pages.length,mode=options.scope??'all';
+  if(!n)throw Error('Chưa có trang tài liệu.');
+  const read=v=>{const x=Number(v);if(v==null||String(v).trim()===''||!Number.isSafeInteger(x)||x<1||x>n)throw Error(`Số trang phải là số nguyên từ 1 đến ${n}.`);return x};
+  let start=1,end=n;
+  if(mode==='single')start=end=read(options.page);
+  else if(mode==='range'){start=read(options.from);end=read(options.to);if(start>end)throw Error('Trang bắt đầu phải nhỏ hơn hoặc bằng trang kết thúc.');}
+  else if(mode!=='all')throw Error('Chế độ xuất không hợp lệ.');
+  return {start,end,items:pages.slice(start-1,end).map((page,i)=>({page,number:start+i}))};
+}
+export function exportStem(title,selection,total){
+  const name=safeName(title),{start,end}=selection;
+  return start===1&&end===total?name:`${name}-trang-${start}${end===start?'':`-${end}`}`;
+}
+export function exportImageEntries(name,results,kind){
+  return results.map(r=>[`${name}-${String(r.number).padStart(3,'0')}.${kind}`,r.blob]);
+}
