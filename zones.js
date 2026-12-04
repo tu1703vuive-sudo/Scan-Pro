@@ -16,3 +16,8 @@ export function snapZones(zones,image){ // conservative whitespace snapping only
  const boundaries=new Map();for(const z of zones)for(const v of [z.box[1],z.box[3]])if(v>.1&&v<.9&&!boundaries.has(v)){let best=Math.round(v*h),score=Infinity;for(let y=Math.max(2,Math.round((v-.035)*h));y<Math.min(h-2,(v+.035)*h);y++){const s=(row[y-2]+row[y-1]+row[y]+row[y+1]+row[y+2])/5+Math.abs(y/h-v)*.45;if(s<score){score=s;best=y;}}boundaries.set(v,best/h);}
  return zones.map(z=>{const b=[z.box[0],boundaries.get(z.box[1])??z.box[1],z.box[2],boundaries.get(z.box[3])??z.box[3]];return {...z,box:validBox(b)?b:z.box,result:null};});
 }
+
+// Only explicitly selected, saved enabled regions opt into batch zone OCR.
+export const usePageZones=page=>page?.ocrUseZones===true&&sanitizeZones(page.zones).some(z=>z.enabled);
+export const pageOCRMethod=page=>usePageZones(page)?"zones":"full";
+export const hasPageOCR=page=>typeof page?.ocr?.text==="string"&&!!page.ocr.text.trim();
