@@ -1,3 +1,4 @@
+import {openPaddle} from './paddle.js';
 import {normalizeOCR,LANGS} from './ocr-data.js';
 import {planOCR,chooseCandidate,remapBox} from './ocr-pro.js';
 import {run} from './processing.js';
@@ -22,6 +23,7 @@ export async function repairOCR(progress=()=>{}){await caches.delete(CACHE);awai
 let loadPromise;function library(){if(globalThis.Tesseract)return Promise.resolve(globalThis.Tesseract);return loadPromise??=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=path('tesseract.min.js');const t=setTimeout(()=>{s.remove();reject(Error('Quá thời gian mở thư viện OCR'));},30000);s.onload=()=>{clearTimeout(t);globalThis.Tesseract?resolve(globalThis.Tesseract):reject(Error('Không tìm thấy Tesseract'))};s.onerror=()=>{clearTimeout(t);s.remove();reject(Error('Không mở được thư viện OCR'))};document.head.append(s)}).catch(e=>{loadPromise=null;throw e});}
 async function deadline(p,ms,message){let t;try{return await Promise.race([p,new Promise((_,reject)=>{t=setTimeout(()=>reject(Error(message)),ms)})]);}finally{clearTimeout(t)}}
 export async function openOCR(lang,progress=()=>{},options={}){
+ if(options.mode==='paddle')return openPaddle(lang,progress,options);
  const mode=options.mode||'smart',layout=options.layout||'document',imageTask=options.imageTask||run;let model=mode==='fast'?'fast':'best',notice='';
  if(options.offlineOnly){model=options.model||model;await control();if(!(await ocrReady(lang,model)))throw Error('Chưa đủ file cache. Tải tài nguyên trước khi kiểm tra.');}
  else if(model==='best'&&mode==='smart'&&!(await ocrReady(lang,'best'))){model='fast';notice='Best INT chưa tải đủ. Dùng Fast; tải Best INT trong Cài đặt.';progress(notice);await prepareOCR(progress,lang,model);}
