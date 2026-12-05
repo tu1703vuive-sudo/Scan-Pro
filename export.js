@@ -1,3 +1,4 @@
+import {saveAndroid} from './android-bridge.js';
 import {textLines} from './ocr-data.js';
 const enc=new TextEncoder(),dec=new TextDecoder();const bytes=s=>enc.encode(s);
 const concat=chunks=>{const b=new Uint8Array(chunks.reduce((s,x)=>s+x.length,0));let o=0;for(const x of chunks){b.set(x,o);o+=x.length}return b};
@@ -47,7 +48,7 @@ export async function unzip(blob){
  return out;
 }
 export const safeName=s=>String(s).replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim().slice(0,100)||'Scan';
-export function download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+export function download(blob,name){if(globalThis.ScanProAndroid){saveAndroid(blob,name).catch(e=>alert(e.message));return;}const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 
 // Page numbers are one-based, in the current document order.
 export function selectExportPages(pages,options={}){

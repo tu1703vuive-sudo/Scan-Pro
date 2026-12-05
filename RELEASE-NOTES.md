@@ -1,3 +1,11 @@
+# Scan Pro V1.9.13 — Mobile Zone OCR
+
+Tối ưu màn hình OCR vùng cho điện thoại: thanh vùng, zoom, chế độ kéo khung/di chuyển, cài đặt thu gọn, thanh lưu.
+
+# Scan Pro V1.9.12 — Camera to Filter
+
+Chụp xong mở ngay Bộ lọc. Lưu & chụp tiếp giữ cùng tài liệu. Xem docs/V1.9.12_RELEASE.md trong gói nguồn.
+
 # Scan Pro V1.9.10 — Settings & Resource Center
 
 Nâng cấp từ V1.9.9. PWA, chưa APK. Giữ 29 tiện ích, Công cụ mặc định, DB/manifest và ảnh gốc.
@@ -16,3 +24,6 @@ Nâng cấp từ V1.9.9. PWA, chưa APK. Giữ 29 tiện ích, Công cụ mặc 
 
 ## Cập nhật
 Sao lưu ZIP trước khi cập nhật, giữ nguyên địa chỉ/scope, ghi đè file tĩnh trong gói Pages hoặc dùng mã nguồn. Không xóa dữ liệu website. Mở Cài đặt > Thư viện > Kiểm tra, tải gói khuyên dùng hoặc từng gói, thử OCR từ cache và PDF bằng tài liệu không nhạy cảm. Nếu cần PDF font/CMap đầy đủ, dùng workflow tự host của mã nguồn.
+
+### V1.9.12
+OCR theo 6 vùng và OCR bằng ChatGPT trong Bộ lọc. Lưu ảnh trước OCR, quay lại Bộ lọc sau nhận diện; giữ kết quả OCR khi lưu mà không đổi thông số ảnh. ChatGPT trong APK vẫn chuyển giao thủ công.
